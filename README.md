@@ -63,6 +63,12 @@ npm run build:win   # Windows (.exe / NSIS 安装包)
 npm run build:mac   # macOS (.dmg)
 ```
 
+### 5. 运行测试（确定性层，无需网络/模型）
+```bash
+npm run typecheck   # 类型检查
+npm test            # 冒烟测试：URL 解析 / 清洗去重 / 追溯验证
+```
+
 ---
 
 ## 📥 数据采集方式（非爬虫）
