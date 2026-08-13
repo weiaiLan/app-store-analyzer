@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+dist/
+out/
+release/
+
+# build artifacts
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# claude local settings
+.claude/
+
+# env (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# runtime cache (sample caches are committed separately under data/samples)
+data/cache/
+!data/samples/
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
