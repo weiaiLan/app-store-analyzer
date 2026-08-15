@@ -127,8 +127,8 @@ export default function App(): JSX.Element {
                   onClick={() => setActiveTab(t.id)}
                   className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                     activeTab === t.id
-                      ? 'bg-violet-600/80 text-white shadow-lg shadow-violet-900/40'
-                      : 'glass text-slate-300 hover:text-white'
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'bg-white text-gray-600 border border-gray-200 hover:text-gray-900'
                   }`}
                 >
                   <span className="mr-1 opacity-70">{t.icon}</span>
@@ -161,22 +161,24 @@ function Header({ provider }: { provider: ProviderProbe | null }): JSX.Element {
   const status = provider?.active
   const badge =
     status === 'cloud'
-      ? { text: 'Claude 云端', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' }
-      : status === 'local'
-        ? { text: 'Ollama 本地', cls: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30' }
-        : { text: '模型未就绪', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/30' }
+      ? { text: 'Claude 云端', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+      : status === 'deepseek'
+        ? { text: 'DeepSeek 云端', cls: 'bg-blue-50 text-blue-700 border-blue-200' }
+        : status === 'local'
+          ? { text: 'Ollama 本地', cls: 'bg-cyan-50 text-cyan-700 border-cyan-200' }
+          : { text: '模型未就绪', cls: 'bg-gray-100 text-gray-500 border-gray-200' }
 
   return (
-    <header className="flex items-center justify-between border-b border-white/5 px-5 py-3">
+    <header className="flex items-center justify-between border-b border-gray-200 bg-white px-5 py-3">
       <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-400 font-display text-lg font-bold text-white shadow-lg shadow-violet-900/40">
-          氛
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 font-display text-lg font-bold text-white">
+          A
         </div>
         <div>
-          <h1 className="font-display text-xl font-bold tracking-tight">
-            氛围<span className="neon-text">编程</span>
+          <h1 className="font-display text-xl font-bold tracking-tight text-gray-900">
+            App Store<span className="text-blue-600">分析工具</span>
           </h1>
-          <p className="text-xs text-slate-400">从用户评价到产品计划 · 全链路可追溯</p>
+          <p className="text-xs text-gray-500">从用户评价到产品计划 · 全链路可追溯</p>
         </div>
       </div>
 
@@ -199,26 +201,26 @@ function EmptyState({
 }): JSX.Element {
   if (error) {
     return (
-      <div className="glass flow-border p-6">
-        <div className="mb-2 flex items-center gap-2 text-rose-300">
+      <div className="card border-red-200 bg-red-50 p-6">
+        <div className="mb-2 flex items-center gap-2 text-red-600">
           <span className="text-lg">✕</span>
           <span className="font-semibold">分析失败</span>
         </div>
-        <p className="text-sm text-slate-300">{error}</p>
-        <p className="mt-3 text-xs text-slate-500">
-          提示：请检查网络、App Store 链接是否有效，或是否已配置模型（ANTHROPIC_API_KEY / 本地 Ollama）。
+        <p className="text-sm text-gray-700">{error}</p>
+        <p className="mt-3 text-xs text-gray-500">
+          提示：请检查网络、App Store 链接是否有效，或是否已配置模型（ANTHROPIC_API_KEY / DEEPSEEK_API_KEY / 本地 Ollama）。
         </p>
       </div>
     )
   }
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-      <div className="text-6xl opacity-40">◌</div>
+      <div className="text-6xl text-gray-300">◌</div>
       <div>
-        <p className="font-display text-lg font-semibold text-slate-300">
+        <p className="font-display text-lg font-semibold text-gray-700">
           {running ? (activeStage ? `正在${activeStage.name}…` : '准备中…') : '输入一个 App Store 链接开始分析'}
         </p>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-gray-500">
           {running
             ? '系统将自动完成 8 个阶段：采集 → 清洗 → 分类 → 评估 → PRD → 测试用例 → 追溯验证'
             : '支持美国 App Store 链接、JSON/CSV 数据导入，以及自定义分析目标'}

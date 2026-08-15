@@ -22,7 +22,7 @@ function createWindow(): void {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#0B0F1A',
-    title: '氛围编程',
+    title: 'App Store 分析工具',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -56,7 +56,12 @@ function registerIpc(): void {
     try {
       return await probeProviders()
     } catch {
-      return { cloud: { available: false, model: '' }, local: { available: false, model: '' }, active: 'none' as const }
+      return {
+        cloud: { available: false, model: '' },
+        deepseek: { available: false, model: '' },
+        local: { available: false, model: '' },
+        active: 'none' as const
+      }
     }
   })
 

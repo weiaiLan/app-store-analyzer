@@ -17,7 +17,7 @@ import type { ProviderProbe } from '../../shared/ipc'
  *      由下游 tracer 用确定性规则校验引用是否真实存在。
  */
 
-export type ProviderKind = 'cloud' | 'local'
+export type ProviderKind = 'cloud' | 'deepseek' | 'local'
 
 export interface GenerateOptions {
   system?: string
@@ -76,6 +76,53 @@ async function generateWithClaude(
   return block.input
 }
 
+async function generateWithDeepSeek(
+  apiKey: string,
+  baseUrl: string,
+  model: string,
+  prompt: string,
+  schema: JsonSchema,
+  opts: GenerateOptions
+): Promise<unknown> {
+  // DeepSeek 走 OpenAI 兼容接口，仅支持 json_object 模式（不支持 JSON Schema 直接约束），
+  // 因此把 schema 写进 system 提示词，并用 response_format 强制模型只输出 JSON。
+  const system = [
+    opts.system ?? '',
+    'You must respond with a single JSON object that strictly conforms to this schema:',
+    JSON.stringify(schema),
+    'Output ONLY the JSON object, no markdown fences, no prose.'
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+
+  const res = await fetch(`${baseUrl.replace(/\/$/, '')}/v1/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model,
+      stream: false,
+      temperature: opts.temperature ?? 0.2,
+      max_tokens: opts.maxTokens ?? 4096,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: prompt }
+      ]
+    })
+  })
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '')
+    throw new Error(`DeepSeek 请求失败（HTTP ${res.status}）：${body.slice(0, 300)}`)
+  }
+  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] }
+  const content = data.choices?.[0]?.message?.content ?? ''
+  return extractJson(content)
+}
+
 async function generateWithOllama(
   baseUrl: string,
   model: string,
@@ -115,16 +162,23 @@ async function generateWithOllama(
   return extractJson(content)
 }
 
-/** 探测两个 Provider 的可用性（不实际跑分析） */
+/** 探测各 Provider 的可用性（不实际跑分析） */
 export async function probeProviders(): Promise<ProviderProbe> {
   const cfg = getConfig()
   const cloud: ProviderProbe['cloud'] = { available: false, model: cfg.anthropicModel }
+  const deepseek: ProviderProbe['deepseek'] = { available: false, model: cfg.deepseekModel }
   const local: ProviderProbe['local'] = { available: false, model: cfg.ollamaModel }
 
   if (cfg.anthropicApiKey) {
     cloud.available = true
   } else {
     cloud.reason = '未配置 ANTHROPIC_API_KEY'
+  }
+
+  if (cfg.deepseekApiKey) {
+    deepseek.available = true
+  } else {
+    deepseek.reason = '未配置 DEEPSEEK_API_KEY'
   }
 
   try {
@@ -140,11 +194,15 @@ export async function probeProviders(): Promise<ProviderProbe> {
     local.reason = '无法连接本地 Ollama 服务'
   }
 
-  return {
-    cloud,
-    local,
-    active: cloud.available ? 'cloud' : local.available ? 'local' : 'none'
-  }
+  const active: ProviderProbe['active'] = cloud.available
+    ? 'cloud'
+    : deepseek.available
+      ? 'deepseek'
+      : local.available
+        ? 'local'
+        : 'none'
+
+  return { cloud, deepseek, local, active }
 }
 
 export class LlmClient {
@@ -156,12 +214,15 @@ export class LlmClient {
     if (probe.active === 'cloud') {
       this.kind = 'cloud'
       this.model = probe.cloud.model
+    } else if (probe.active === 'deepseek') {
+      this.kind = 'deepseek'
+      this.model = probe.deepseek.model
     } else if (probe.active === 'local') {
       this.kind = 'local'
       this.model = probe.local.model
     } else {
       throw new Error(
-        '没有可用的 LLM 提供商：请配置 ANTHROPIC_API_KEY，或启动本地 Ollama 服务。' +
+        '没有可用的 LLM 提供商：请配置 ANTHROPIC_API_KEY 或 DEEPSEEK_API_KEY，或启动本地 Ollama 服务。' +
           '（未配置且本地不可用时不会伪造结果）'
       )
     }
@@ -192,6 +253,16 @@ export class LlmClient {
           return await generateWithClaude(
             cfg.anthropicApiKey,
             cfg.anthropicModel,
+            prompt,
+            schema,
+            opts
+          )
+        }
+        if (this.kind === 'deepseek') {
+          return await generateWithDeepSeek(
+            cfg.deepseekApiKey,
+            cfg.deepseekBaseUrl,
+            cfg.deepseekModel,
             prompt,
             schema,
             opts

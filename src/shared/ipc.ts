@@ -57,6 +57,7 @@ export interface StageUpdatePayload {
 /** Provider 探测结果 */
 export interface ProviderProbe {
   cloud: { available: boolean; model: string; reason?: string }
+  deepseek: { available: boolean; model: string; reason?: string }
   local: { available: boolean; model: string; reason?: string }
-  active: 'cloud' | 'local' | 'none'
+  active: 'cloud' | 'deepseek' | 'local' | 'none'
 }

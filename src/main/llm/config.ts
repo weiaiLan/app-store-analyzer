@@ -9,6 +9,9 @@ import { join } from 'node:path'
 export interface LlmConfig {
   anthropicApiKey: string
   anthropicModel: string
+  deepseekApiKey: string
+  deepseekModel: string
+  deepseekBaseUrl: string
   ollamaBaseUrl: string
   ollamaModel: string
   appstoreCountry: string
@@ -19,6 +22,9 @@ export interface LlmConfig {
 const DEFAULTS: LlmConfig = {
   anthropicApiKey: '',
   anthropicModel: 'claude-sonnet-5',
+  deepseekApiKey: '',
+  deepseekModel: 'deepseek-chat',
+  deepseekBaseUrl: 'https://api.deepseek.com',
   ollamaBaseUrl: 'http://localhost:11434',
   ollamaModel: 'llama3.1',
   appstoreCountry: 'us',
@@ -64,6 +70,9 @@ export function getConfig(appRoot?: string): LlmConfig {
   cached = {
     anthropicApiKey: env.ANTHROPIC_API_KEY ?? '',
     anthropicModel: env.ANTHROPIC_MODEL || DEFAULTS.anthropicModel,
+    deepseekApiKey: env.DEEPSEEK_API_KEY ?? '',
+    deepseekModel: env.DEEPSEEK_MODEL || DEFAULTS.deepseekModel,
+    deepseekBaseUrl: env.DEEPSEEK_BASE_URL || DEFAULTS.deepseekBaseUrl,
     ollamaBaseUrl: env.OLLAMA_BASE_URL || DEFAULTS.ollamaBaseUrl,
     ollamaModel: env.OLLAMA_MODEL || DEFAULTS.ollamaModel,
     appstoreCountry: env.APPSTORE_COUNTRY || DEFAULTS.appstoreCountry,

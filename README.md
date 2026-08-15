@@ -1,9 +1,9 @@
-# 氛围编程 (Vibe Coding)
+# App Store 分析工具
 
 > 把真实 App Store 用户评价，转化为可执行的产品计划 —— 一条全程**可追溯**的决策链：
 > `评价 → 清洗 → 动态分类 → 问题发现 → 版本规划 → PRD → 测试用例 → 追溯验证`
 
-**氛围编程**是一个跨平台（Windows / macOS）桌面应用，用「vibe coding」方式完成整个产品分析工作流：收集数据、清理与分析评价、摘要产品需求、规划版本、设计测试用例，并把分析流程产品化为可交互体验。
+**App Store 分析工具**是一个跨平台（Windows / macOS）桌面应用，用「vibe coding」方式完成整个产品分析工作流：收集数据、清理与分析评价、摘要产品需求、规划版本、设计测试用例，并把分析流程产品化为可交互体验。
 
 它不是爬虫，也不是关键词归类工具。核心是**模型驱动的语义分析**，从任意应用的真实用户评价中动态发现问题，并生成有据可依的需求与测试计划。
 
@@ -15,7 +15,7 @@
 - **模型驱动（非硬编码）**：主题发现、问题整合、需求生成、测试用例生成均由 LLM 动态完成，不依赖任何应用特定的预设分类。
 - **证据可追溯**：每条发现 → 需求 → 测试用例都带来源评价编号、样本数、置信度、矛盾证据；模型结论与确定性统计严格区分。
 - **追溯链可视化**：桑基图展示 `发现 → 需求 → 测试用例` 全链路，验证结果（通过 / 修订 / 假设）透明呈现。
-- **混合 LLM**：Claude API（云端）+ Ollama（本地）自动切换，无密钥也能用本地模型跑通。
+- **混合 LLM**：Claude API / DeepSeek（云端）+ Ollama（本地）自动切换，国内无翻墙也能用 DeepSeek 跑通。
 - **数据导入**：支持从 JSON / CSV 导入评价，兼容面试官提供的未见数据集。
 - **美观交互**：玻璃拟态 + 霓虹渐变，Framer Motion 动效，ECharts 图表。
 
@@ -43,13 +43,20 @@ npm install
 ANTHROPIC_API_KEY=sk-ant-...
 ```
 
+**云端（DeepSeek）** —— 国内直连、无需翻墙、OpenAI 兼容，推荐国内环境：
+```bash
+DEEPSEEK_API_KEY=sk-...
+DEEPSEEK_MODEL=deepseek-chat
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+```
+
 **本地（Ollama）** —— 无需密钥，先安装并启动 Ollama，拉取模型：
 ```bash
 ollama pull llama3.1   # 或其他模型
 ollama serve
 ```
 
-> 选型策略：配置了 API Key → 用云端 Claude；否则探测本地 Ollama → 用本地模型；都不可用 → 明确报错，**绝不静默降级或伪造结果**。
+> 选型策略：配置了 ANTHROPIC_API_KEY → 用云端 Claude；否则配置了 DEEPSEEK_API_KEY → 用 DeepSeek；否则探测本地 Ollama → 用本地模型；都不可用 → 明确报错，**绝不静默降级或伪造结果**。
 
 ### 3. 运行
 ```bash
@@ -149,7 +156,7 @@ https://itunes.apple.com/{country}/rss/customerreviews/page={n}/id={appId}/sortb
 
 ### 减少幻觉 / 无依据结论的措施
 
-1. **结构化输出强制**：Claude 用工具调用 + JSON Schema，Ollama 用 `format=json`，字段缺失/类型错误直接判失败并重试。
+1. **结构化输出强制**：Claude 用工具调用 + JSON Schema；DeepSeek / Ollama 用 `response_format=json_object`（或 `format=json`）+ schema 注入提示词，字段缺失/类型错误直接判失败并重试。
 2. **样本数由代码计算**：模型只能引用评价编号，`sampleCount` 由确定性代码统计，模型无法编造数字。
 3. **下游引用确定性推导**：需求/用例的 `sourceReviewIds` 由 `发现 → 评价` 链并集计算，而非模型二次输出，杜绝引用漂移。
 4. **追溯闸门**：阶段 7 用规则校验所有引用是否真实存在，无依据结论被删除、修正或标记为「假设」。
@@ -160,6 +167,7 @@ https://itunes.apple.com/{country}/rss/customerreviews/page={n}/id={appId}/sortb
 ## 🤖 模型与 Provider
 
 - **云端**：Anthropic Claude（`@anthropic-ai/sdk`），模型由 `ANTHROPIC_MODEL` 配置，缺省 `claude-sonnet-5`。
+- **云端**：DeepSeek（OpenAI 兼容 HTTP API，国内直连），模型由 `DEEPSEEK_MODEL` 配置，缺省 `deepseek-chat`。
 - **本地**：Ollama HTTP API（`http://localhost:11434`），模型由 `OLLAMA_MODEL` 配置，缺省 `llama3.1`。
 - **故障处理**：结构化输出失败自动重试一次；限流/网络失败抛出明确错误；本地不可用时提示启动 Ollama 或配置密钥。
 - **Prompt / Schema**：主要提示词与工具定义见 `src/main/analyzer/*.ts` 与 `src/main/llm/provider.ts`。

@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -14,11 +14,8 @@ body,
 }
 
 body {
-  background: radial-gradient(1200px 600px at 20% -10%, rgba(124, 58, 237, 0.18), transparent 60%),
-    radial-gradient(1000px 500px at 90% 10%, rgba(34, 211, 238, 0.12), transparent 55%),
-    radial-gradient(900px 700px at 50% 120%, rgba(236, 72, 153, 0.10), transparent 60%),
-    #0b0f1a;
-  color: #e2e8f0;
+  background: #f8fafc;
+  color: #1f2937;
   font-family: 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -27,29 +24,20 @@ body {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
 }
 
-/* 玻璃拟态面板 */
-.glass {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px);
-  border-radius: 1rem;
+/* 简洁卡片：白底 + 细边框 + 轻投影（替代原玻璃拟态） */
+.card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
 }
 
-.glass-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+.card-hover {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.glass-hover:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 12px 40px -12px rgba(124, 58, 237, 0.45);
-}
-
-/* 霓虹渐变文字 */
-.neon-text {
-  background: linear-gradient(90deg, #a78bfa, #22d3ee, #ec4899);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.card-hover:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 4px 16px -4px rgba(17, 24, 39, 0.08);
 }
 
 /* 滚动条 */
@@ -58,40 +46,9 @@ body {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: #d1d5db;
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-/* 发光边框动画 */
-@keyframes border-flow {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.flow-border {
-  position: relative;
-}
-.flow-border::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: 1rem;
-  padding: 1px;
-  background: linear-gradient(90deg, #7c3aed, #22d3ee, #ec4899, #7c3aed);
-  background-size: 300% 300%;
-  animation: border-flow 4s linear infinite;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+  background: #9ca3af;
 }

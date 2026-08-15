@@ -7,9 +7,9 @@ export function TestCasePanel({ result }: { result: AnalysisResult }): JSX.Eleme
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="glass p-3">
-        <p className="text-xs text-slate-400">
-          共 <span className="font-semibold text-white">{result.testCases.length}</span> 条测试用例，
+      <div className="card p-3">
+        <p className="text-xs text-gray-500">
+          共 <span className="font-semibold text-gray-900">{result.testCases.length}</span> 条测试用例，
           每条关联其验证的需求与来源评价。
         </p>
       </div>
@@ -22,32 +22,32 @@ export function TestCasePanel({ result }: { result: AnalysisResult }): JSX.Eleme
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.03 }}
-            className={`glass glass-hover cursor-pointer p-4 transition ${open ? 'border-cyan-400/40' : ''}`}
+            className={`card card-hover cursor-pointer p-4 transition ${open ? 'border-blue-300' : ''}`}
             onClick={() => setExpanded(open ? null : tc.id)}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-display text-xs font-semibold text-slate-500">{tc.id}</span>
-                  <span className="text-sm font-semibold text-slate-100">{tc.title}</span>
+                  <span className="font-display text-xs font-semibold text-gray-400">{tc.id}</span>
+                  <span className="text-sm font-semibold text-gray-900">{tc.title}</span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
-                  <span className="text-cyan-300">验证：</span>
+                <p className="mt-1 text-xs text-gray-500">
+                  <span className="text-blue-600">验证：</span>
                   {tc.verifies || '—'}
                 </p>
               </div>
-              <span className="shrink-0 rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-slate-400">
+              <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] text-gray-500">
                 {tc.requirementIds.length} 需求
               </span>
             </div>
 
             {open && (
-              <div className="mt-3 space-y-2 border-t border-white/5 pt-3 text-xs">
-                {tc.description && <p className="text-slate-300">{tc.description}</p>}
+              <div className="mt-3 space-y-2 border-t border-gray-200 pt-3 text-xs">
+                {tc.description && <p className="text-gray-700">{tc.description}</p>}
                 {tc.steps.length > 0 && (
                   <div>
-                    <span className="font-medium text-slate-400">步骤：</span>
-                    <ol className="ml-4 mt-1 list-decimal space-y-0.5 text-slate-300">
+                    <span className="font-medium text-gray-500">步骤：</span>
+                    <ol className="ml-4 mt-1 list-decimal space-y-0.5 text-gray-700">
                       {tc.steps.map((s, j) => (
                         <li key={j}>{s}</li>
                       ))}
@@ -56,13 +56,13 @@ export function TestCasePanel({ result }: { result: AnalysisResult }): JSX.Eleme
                 )}
                 {tc.expectedResult && (
                   <div>
-                    <span className="font-medium text-emerald-300">预期结果：</span>
-                    <span className="text-slate-300">{tc.expectedResult}</span>
+                    <span className="font-medium text-emerald-600">预期结果：</span>
+                    <span className="text-gray-700">{tc.expectedResult}</span>
                   </div>
                 )}
-                <div className="flex flex-wrap gap-1 text-[10px] text-slate-500">
+                <div className="flex flex-wrap gap-1 text-[10px] text-gray-400">
                   <span>关联需求：{tc.requirementIds.join('、')}</span>
-                  <span className="mx-1 text-slate-600">|</span>
+                  <span className="mx-1 text-gray-300">|</span>
                   <span>来源评价：{tc.sourceReviewIds.slice(0, 20).map((id) => `#${id}`).join('、') || '无'}</span>
                 </div>
               </div>

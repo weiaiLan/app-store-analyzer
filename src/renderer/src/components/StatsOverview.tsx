@@ -9,13 +9,13 @@ export function StatsOverview({ result }: { result: AnalysisResult }): JSX.Eleme
   const ratingOption: EChartsOption = {
     grid: BASE_GRID,
     tooltip: { trigger: 'axis' },
-    xAxis: { type: 'category', data: ['1★', '2★', '3★', '4★', '5★'], axisLabel: { color: '#94a3b8' } },
-    yAxis: { type: 'value', splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } } },
+    xAxis: { type: 'category', data: ['1★', '2★', '3★', '4★', '5★'], axisLabel: { color: '#6b7280' } },
+    yAxis: { type: 'value', splitLine: { lineStyle: { color: '#e5e7eb' } } },
     series: [
       {
         type: 'bar',
         data: [1, 2, 3, 4, 5].map((r) => stats.ratingDistribution[r] ?? 0),
-        itemStyle: { borderRadius: [6, 6, 0, 0] },
+        itemStyle: { borderRadius: [6, 6, 0, 0], color: '#2563eb' },
         barWidth: '55%'
       }
     ]
@@ -27,17 +27,17 @@ export function StatsOverview({ result }: { result: AnalysisResult }): JSX.Eleme
   const versionOption: EChartsOption = {
     grid: { left: 60, right: 20, top: 20, bottom: 30 },
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    xAxis: { type: 'value', splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } } },
+    xAxis: { type: 'value', splitLine: { lineStyle: { color: '#e5e7eb' } } },
     yAxis: {
       type: 'category',
       data: versionData.map(([v]) => v || '未知'),
-      axisLabel: { color: '#94a3b8' }
+      axisLabel: { color: '#6b7280' }
     },
     series: [
       {
         type: 'bar',
         data: versionData.map(([, c]) => c),
-        itemStyle: { borderRadius: [0, 6, 6, 0] },
+        itemStyle: { borderRadius: [0, 6, 6, 0], color: '#0ea5e9' },
         barWidth: '60%'
       }
     ]
@@ -50,11 +50,11 @@ export function StatsOverview({ result }: { result: AnalysisResult }): JSX.Eleme
         type: 'pie',
         radius: ['55%', '80%'],
         data: [
-          { name: '正面', value: stats.sentimentSplit.positive ?? 0, itemStyle: { color: '#22d3ee' } },
+          { name: '正面', value: stats.sentimentSplit.positive ?? 0, itemStyle: { color: '#10b981' } },
           { name: '中性', value: stats.sentimentSplit.neutral ?? 0, itemStyle: { color: '#f59e0b' } },
-          { name: '负面', value: stats.sentimentSplit.negative ?? 0, itemStyle: { color: '#ec4899' } }
+          { name: '负面', value: stats.sentimentSplit.negative ?? 0, itemStyle: { color: '#ef4444' } }
         ],
-        label: { color: '#cbd5e1' }
+        label: { color: '#374151' }
       }
     ]
   }
@@ -70,17 +70,17 @@ export function StatsOverview({ result }: { result: AnalysisResult }): JSX.Eleme
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="glass flow-border p-4">
+      <div className="card p-4">
         <div className="mb-1 flex items-center gap-2">
-          <h3 className="font-display text-base font-semibold text-slate-100">{scope.appName}</h3>
-          <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-slate-400">
+          <h3 className="font-display text-base font-semibold text-gray-900">{scope.appName}</h3>
+          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
             应用 ID {scope.appId}
           </span>
           {result.cached && (
-            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs text-amber-300">缓存数据</span>
+            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">缓存数据</span>
           )}
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-gray-500">
           采集于 {new Date(result.collectedAt).toLocaleString()} · 国家 {scope.country}
           {scope.goal ? ` · 目标：${scope.goal}` : ''}
         </p>
@@ -93,34 +93,34 @@ export function StatsOverview({ result }: { result: AnalysisResult }): JSX.Eleme
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
-            className="glass glass-hover p-3 text-center"
+            className="card card-hover p-3 text-center"
           >
-            <div className="font-display text-2xl font-bold text-white">{c.value}</div>
-            <div className="mt-0.5 text-xs text-slate-400">{c.label}</div>
-            <div className="text-[10px] text-slate-600">{c.sub}</div>
+            <div className="font-display text-2xl font-bold text-gray-900">{c.value}</div>
+            <div className="mt-0.5 text-xs text-gray-500">{c.label}</div>
+            <div className="text-[10px] text-gray-400">{c.sub}</div>
           </motion.div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <div className="glass p-4">
-          <h4 className="mb-2 text-sm font-medium text-slate-300">评分分布</h4>
+        <div className="card p-4">
+          <h4 className="mb-2 text-sm font-medium text-gray-700">评分分布</h4>
           <Chart option={ratingOption} height={220} />
         </div>
-        <div className="glass p-4">
-          <h4 className="mb-2 text-sm font-medium text-slate-300">版本分布</h4>
+        <div className="card p-4">
+          <h4 className="mb-2 text-sm font-medium text-gray-700">版本分布</h4>
           <Chart option={versionOption} height={220} />
         </div>
-        <div className="glass p-4">
-          <h4 className="mb-2 text-sm font-medium text-slate-300">情感构成</h4>
+        <div className="card p-4">
+          <h4 className="mb-2 text-sm font-medium text-gray-700">情感构成</h4>
           <Chart option={sentimentOption} height={220} />
         </div>
       </div>
 
       {warnings.length > 0 && (
-        <div className="glass p-4">
-          <h4 className="mb-2 text-sm font-medium text-amber-300">⚠ 数据说明与限制</h4>
-          <ul className="list-inside list-disc space-y-1 text-xs text-slate-400">
+        <div className="card p-4">
+          <h4 className="mb-2 text-sm font-medium text-amber-700">⚠ 数据说明与限制</h4>
+          <ul className="list-inside list-disc space-y-1 text-xs text-gray-500">
             {warnings.map((w, i) => (
               <li key={i}>{w}</li>
             ))}

@@ -9,6 +9,9 @@ release/
 *.tsbuildinfo
 .DS_Store
 
+# stray electron default-app launcher (not part of source)
+main.js
+
 # claude local settings
 .claude/
 

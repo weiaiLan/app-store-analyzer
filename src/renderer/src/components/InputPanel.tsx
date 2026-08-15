@@ -61,13 +61,16 @@ export function InputPanel({
     })
   }
 
-  return (
-    <aside className="glass flex w-80 shrink-0 flex-col gap-4 overflow-y-auto p-4">
-      <div>
-        <h2 className="font-display mb-1 text-sm font-semibold text-slate-200">分析目标</h2>
-        <p className="mb-3 text-xs text-slate-500">输入应用链接与你的关注点</p>
+  const inputCls =
+    'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
 
-        <label className="mb-1 block text-xs font-medium text-slate-400">App Store 链接</label>
+  return (
+    <aside className="card flex w-80 shrink-0 flex-col gap-4 overflow-y-auto p-4">
+      <div>
+        <h2 className="font-display mb-1 text-sm font-semibold text-gray-800">分析目标</h2>
+        <p className="mb-3 text-xs text-gray-500">输入应用链接与你的关注点</p>
+
+        <label className="mb-1 block text-xs font-medium text-gray-500">App Store 链接</label>
         <input
           value={appUrl}
           onChange={(e) => {
@@ -76,52 +79,52 @@ export function InputPanel({
             setImportName('')
           }}
           placeholder="https://apps.apple.com/us/app/.../id839285684"
-          className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/20"
+          className={inputCls}
           disabled={running}
         />
 
-        <label className="mt-3 mb-1 block text-xs font-medium text-slate-400">分析目标 / 限制（可选）</label>
+        <label className="mt-3 mb-1 block text-xs font-medium text-gray-500">分析目标 / 限制（可选）</label>
         <textarea
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
           placeholder="例如：关注订阅转化率、锻炼可用性、特定版本、低评分评价…"
           rows={3}
-          className="w-full resize-none rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/20"
+          className={`${inputCls} resize-none`}
           disabled={running}
         />
 
         <div className="mt-3 grid grid-cols-3 gap-2">
           <div>
-            <label className="mb-1 block text-xs text-slate-500">版本</label>
+            <label className="mb-1 block text-xs text-gray-400">版本</label>
             <input
               value={versionFilter}
               onChange={(e) => setVersionFilter(e.target.value)}
               placeholder="如 2.1"
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2 py-1.5 text-sm outline-none focus:border-violet-400/60"
+              className="w-full rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm outline-none focus:border-blue-500"
               disabled={running}
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-slate-500">最低分</label>
+            <label className="mb-1 block text-xs text-gray-400">最低分</label>
             <input
               type="number"
               min={1}
               max={5}
               value={minRating}
               onChange={(e) => setMinRating(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2 py-1.5 text-sm outline-none focus:border-violet-400/60"
+              className="w-full rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm outline-none focus:border-blue-500"
               disabled={running}
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-slate-500">最高分</label>
+            <label className="mb-1 block text-xs text-gray-400">最高分</label>
             <input
               type="number"
               min={1}
               max={5}
               value={maxRating}
               onChange={(e) => setMaxRating(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2 py-1.5 text-sm outline-none focus:border-violet-400/60"
+              className="w-full rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm outline-none focus:border-blue-500"
               disabled={running}
             />
           </div>
@@ -130,10 +133,10 @@ export function InputPanel({
 
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <span className="text-xs font-medium text-slate-400">导入评价数据（可选，JSON/CSV）</span>
+          <span className="text-xs font-medium text-gray-500">导入评价数据（可选，JSON/CSV）</span>
           <button
             onClick={() => fileRef.current?.click()}
-            className="text-xs text-cyan-300 hover:text-cyan-200"
+            className="text-xs text-blue-600 hover:text-blue-500"
             disabled={running}
           >
             选择文件
@@ -147,25 +150,25 @@ export function InputPanel({
           onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
         />
         {importName && (
-          <div className="rounded-lg border border-cyan-400/20 bg-cyan-400/10 px-2 py-1 text-xs text-cyan-200">
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-xs text-blue-700">
             ✓ {importName}
           </div>
         )}
-        {importError && <div className="mt-1 text-xs text-rose-300">{importError}</div>}
+        {importError && <div className="mt-1 text-xs text-red-600">{importError}</div>}
       </div>
 
       <div className="mt-auto flex gap-2">
         {running ? (
           <button
             onClick={onCancel}
-            className="flex-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20"
+            className="flex-1 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
           >
             取消分析
           </button>
         ) : (
           <button
             onClick={start}
-            className="flow-border flex-1 rounded-lg bg-gradient-to-r from-violet-600 via-fuchsia-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/40 transition hover:brightness-110"
+            className="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
           >
             开始分析 →
           </button>

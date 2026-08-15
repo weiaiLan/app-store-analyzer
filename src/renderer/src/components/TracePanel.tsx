@@ -57,11 +57,11 @@ export function TracePanel({ result }: { result: AnalysisResult }): JSX.Element 
         emphasis: { focus: 'adjacency' },
         lineStyle: { color: 'gradient', curveness: 0.5, opacity: 0.25 },
         itemStyle: { borderRadius: 6 },
-        label: { color: '#94a3b8', fontSize: 10 },
+        label: { color: '#6b7280', fontSize: 10 },
         levels: [
-          { depth: 0, itemStyle: { color: '#7c3aed' } },
-          { depth: 1, itemStyle: { color: '#22d3ee' } },
-          { depth: 2, itemStyle: { color: '#ec4899' } }
+          { depth: 0, itemStyle: { color: '#2563eb' } },
+          { depth: 1, itemStyle: { color: '#0ea5e9' } },
+          { depth: 2, itemStyle: { color: '#8b5cf6' } }
         ]
       }
     ]
@@ -80,10 +80,10 @@ export function TracePanel({ result }: { result: AnalysisResult }): JSX.Element 
         <Stat label="需求 → 用例" value={`${trace.stats.requirements} → ${trace.stats.testCases}`} />
       </div>
 
-      <div className="glass p-4">
+      <div className="card p-4">
         <div className="mb-2 flex items-center justify-between">
-          <h4 className="text-sm font-medium text-slate-300">追溯链（发现 → 需求 → 测试用例）</h4>
-          <span className={`rounded-full px-2 py-0.5 text-xs ${trace.passed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`}>
+          <h4 className="text-sm font-medium text-gray-700">追溯链（发现 → 需求 → 测试用例）</h4>
+          <span className={`rounded-full px-2 py-0.5 text-xs ${trace.passed ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
             {trace.passed ? '✓ 验证通过' : '✕ 存在错误'}
           </span>
         </div>
@@ -91,24 +91,24 @@ export function TracePanel({ result }: { result: AnalysisResult }): JSX.Element 
       </div>
 
       {trace.issues.length > 0 && (
-        <div className="glass p-4">
-          <h4 className="mb-2 text-sm font-medium text-slate-300">验证结果（{trace.issues.length} 条）</h4>
+        <div className="card p-4">
+          <h4 className="mb-2 text-sm font-medium text-gray-700">验证结果（{trace.issues.length} 条）</h4>
           <div className="space-y-2">
             {trace.issues.map((issue, i) => (
               <div
                 key={i}
                 className={`rounded-lg border p-3 text-xs ${
                   issue.severity === 'error'
-                    ? 'border-rose-400/30 bg-rose-500/5'
-                    : 'border-amber-400/20 bg-amber-400/5'
+                    ? 'border-red-200 bg-red-50'
+                    : 'border-amber-200 bg-amber-50'
                 }`}
               >
-                <span className={`mr-2 font-semibold ${issue.severity === 'error' ? 'text-rose-300' : 'text-amber-300'}`}>
+                <span className={`mr-2 font-semibold ${issue.severity === 'error' ? 'text-red-600' : 'text-amber-600'}`}>
                   {issue.severity === 'error' ? '错误' : '警告'}
                 </span>
-                <span className="text-slate-300">{issue.message}</span>
+                <span className="text-gray-700">{issue.message}</span>
                 {issue.ids.length > 0 && (
-                  <span className="ml-2 text-slate-500">({issue.ids.slice(0, 12).join('、')})</span>
+                  <span className="ml-2 text-gray-400">({issue.ids.slice(0, 12).join('、')})</span>
                 )}
               </div>
             ))}
@@ -121,10 +121,10 @@ export function TracePanel({ result }: { result: AnalysisResult }): JSX.Element 
 
 function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }): JSX.Element {
   return (
-    <div className="glass glass-hover p-3 text-center">
-      <div className="font-display text-xl font-bold text-white">{value}</div>
-      <div className="text-xs text-slate-400">{label}</div>
-      {sub && <div className="text-[10px] text-slate-600">{sub}</div>}
+    <div className="card card-hover p-3 text-center">
+      <div className="font-display text-xl font-bold text-gray-900">{value}</div>
+      <div className="text-xs text-gray-500">{label}</div>
+      {sub && <div className="text-[10px] text-gray-400">{sub}</div>}
     </div>
   )
 }

@@ -1,5 +1,5 @@
-appId: com.vibecoding.app
-productName: 氛围编程
+appId: com.appstoreanalyzer.app
+productName: App Store分析工具
 directories:
   buildResources: build
   output: release
@@ -11,6 +11,7 @@ asarUnpack:
 win:
   target:
     - nsis
+  signAndEditExecutable: false
   artifactName: ${productName}-${version}-${arch}.${ext}
 mac:
   target:
